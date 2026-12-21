@@ -52,19 +52,20 @@ jobs:
         env:
           JAVA_HOME: ${{ env.JAVA_HOME_21_X64 }}
           GRADLE_OPTS: -Xmx3g
-        run: bash ./modern/gradlew -p modern --no-daemon --console=plain build
+        run: bash .github/scripts/run-gradle.sh modern bash ./modern/gradlew -p modern --no-daemon --console=plain build
 
       - name: Build modern26 client jars (MC 26.x, Fabric / NeoForge)
         env:
           JAVA_HOME: ${{ env.JAVA_HOME_25_X64 }}
           GRADLE_OPTS: -Xmx3g
-        run: bash ./modern26/gradlew -p modern26 --no-daemon --console=plain build
+        run: bash .github/scripts/run-gradle.sh modern26 bash ./modern26/gradlew -p modern26 --no-daemon --console=plain build
 
       - name: Build server plugins and run shared tests
         env:
           JAVA_HOME: ${{ env.JAVA_HOME_25_X64 }}
           GRADLE_OPTS: -Xmx3g
         run: >-
+          bash .github/scripts/run-gradle.sh server
           bash ./modern26/gradlew -p server --no-daemon --console=plain
           build :common:sources:test :common:core:test :common:ui:test
 
