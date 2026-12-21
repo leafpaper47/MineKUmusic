@@ -26,7 +26,7 @@ object NativeAccounts {
     fun get(source: MusicSource): NativeAccount? = load(source)?.also(::renewIfDue)
 
     private fun load(source: MusicSource): NativeAccount? = synchronized(lock) {
-        if (source == MusicSource.NETEASE) return@synchronized null
+        if (!source.supportsAccount) return@synchronized null
         if (loaded.add(source)) {
             try {
                 val file = path(source)
@@ -66,7 +66,7 @@ object NativeAccounts {
     }
 
     internal fun save(account: NativeAccount) = synchronized(lock) {
-        require(account.source != MusicSource.NETEASE && account.userId.matches(Regex("[0-9]{1,20}")) && account.userId.any { it != '0' })
+        require(account.source.supportsAccount && account.userId.matches(Regex("[0-9]{1,20}")) && account.userId.any { it != '0' })
         val root = JsonObject().apply {
             addProperty("source", account.source.key); addProperty("userId", account.userId)
             addProperty("nickname", account.nickname); addProperty("token", account.token); addProperty("deviceId", account.deviceId)
@@ -119,7 +119,7 @@ object NativeAccounts {
 
     /** Also fills profiles saved by earlier beta versions, without another QR login. */
     fun refreshProfile(source: MusicSource) {
-        if (source == MusicSource.NETEASE) return
+        if (!source.supportsAccount) return
         val account = get(source) ?: return
         if (account.nickname.isNotEmpty() && account.avatarUrl.isNotEmpty()) return
         synchronized(lock) {

@@ -19,7 +19,7 @@ object SourceHttp {
         return JsonParser().parse(json).asJsonObject
     }
 
-    fun bytes(url: String, referer: String, maxBytes: Int = 64 * 1024 * 1024): ByteArray? {
+    fun bytes(url: String, referer: String, maxBytes: Int = 64 * 1024 * 1024, userAgent: String = "Mozilla/5.0"): ByteArray? {
         var current = URL(url)
         repeat(6) {
             require(current.protocol == "https" || current.protocol == "http")
@@ -28,7 +28,7 @@ object SourceHttp {
                 conn.instanceFollowRedirects = false
                 conn.connectTimeout = 8000
                 conn.readTimeout = 15000
-                conn.setRequestProperty("User-Agent", "Mozilla/5.0")
+                conn.setRequestProperty("User-Agent", userAgent)
                 conn.setRequestProperty("Referer", referer)
                 conn.setRequestProperty("Accept-Encoding", "identity")
                 val code = conn.responseCode

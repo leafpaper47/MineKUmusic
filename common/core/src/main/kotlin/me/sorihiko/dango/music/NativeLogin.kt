@@ -24,7 +24,7 @@ object NativeLogin {
     @Volatile private var appChannel: ProviderQrLogin? = null
 
     fun start(provider: MusicSource) {
-        require(provider != MusicSource.NETEASE)
+        require(provider.supportsAccount)
         val current = synchronized(lock) {
             appChannel?.close(); appChannel = null
             ++session

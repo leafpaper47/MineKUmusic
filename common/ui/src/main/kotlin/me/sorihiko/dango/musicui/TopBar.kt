@@ -216,7 +216,8 @@ internal class TopBar(private val screen: MusicScreen) {
     }
 
     private fun loggedIn(source: MusicSource): Boolean =
-        if (source == MusicSource.NETEASE) NeteaseApi.loggedIn else NativeAccounts.get(source) != null
+        if (!source.supportsAccount) false
+        else if (source == MusicSource.NETEASE) NeteaseApi.loggedIn else NativeAccounts.get(source) != null
 
     /**
      * 账号：头像 + 昵称（没登录时是"登录"），右边是当前音源，点开菜单切换音源 / 退出登录。
@@ -224,18 +225,20 @@ internal class TopBar(private val screen: MusicScreen) {
      */
     private fun drawAccount(right: Float, y: Float, h: Float, showName: Boolean): Float {
         val source = MusicSources.selected
-        val native = source != MusicSource.NETEASE
+        val guest = !source.supportsAccount
+        val native = !guest && source != MusicSource.NETEASE
         val account = if (native) NativeAccounts.get(source) else null
-        val logged = if (native) account != null else NeteaseApi.loggedIn
+        val logged = if (native) account != null else if (source == MusicSource.NETEASE) NeteaseApi.loggedIn else false
 
         val chipLabel = I18n.text(source.label)
         val chipW = ui.width(chipLabel, 10f, Theme.FONT_MEDIUM) + 26f
-        val font = if (logged) Theme.FONT_REGULAR else Theme.FONT_SEMIBOLD
+        val font = if (logged || guest) Theme.FONT_REGULAR else Theme.FONT_SEMIBOLD
         val name = if (logged) {
             val who = if (native) account!!.nickname.ifEmpty { I18n.text(source.label) + " · " + account.userId }
                 else NeteaseApi.nickname.ifEmpty { I18n.text("Logged in") }
             if (showName) ui.trim(who, 92f, 12f) else ""
-        } else I18n.text("Log in")
+        } else if (guest) I18n.text("Guest mode")
+        else I18n.text("Log in")
         // 酷狗概念版：昵称后面带"· 概念版"
         val badge = if (logged && showName && native && account!!.concept) " · " + I18n.text("Lite") else ""
         val nameW = ui.width(name, 12f, font) + (if (badge.isEmpty()) 0f else ui.width(badge, 12f))
@@ -265,13 +268,15 @@ internal class TopBar(private val screen: MusicScreen) {
             menuRects += who
             ui.hits += who to { menuOpen = !menuOpen }
         } else {
-            if (ui.hover(who)) ui.card(who, Theme.CARD_HOVER, h / 2f)
+            if (!guest && ui.hover(who)) ui.card(who, Theme.CARD_HOVER, h / 2f)
             ui.ctx.drawShape(av, ShapeStyle(Theme.TRACK, 12f))
-            ui.icon("?", av.x + 12f, av.y + 12f, 11f, Theme.TEXT_SECONDARY)
-            ui.text(name, av.right + 8f, ty, 12f, RED, Theme.FONT_SEMIBOLD)
-            ui.hits += who to {
-                menuOpen = false
-                screen.login.open()
+            ui.icon(if (guest) "♪" else "?", av.x + 12f, av.y + 12f, 11f, Theme.TEXT_SECONDARY)
+            ui.text(name, av.right + 8f, ty, 12f, if (guest) Theme.TEXT_SECONDARY else RED, if (guest) Theme.FONT_REGULAR else Theme.FONT_SEMIBOLD)
+            if (!guest) {
+                ui.hits += who to {
+                    menuOpen = false
+                    screen.login.open()
+                }
             }
         }
         return ub.x

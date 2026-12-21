@@ -24,11 +24,12 @@ object AuthHttp {
         MusicSource.QQ -> host in setOf("xui.ptlogin2.qq.com", "ssl.ptlogin2.qq.com", "graph.qq.com", "y.qq.com", "u.y.qq.com", "szu.y.qq.com", "shu.y.qq.com", "c.y.qq.com")
         MusicSource.KUGOU -> host in setOf("login-user.kugou.com", "loginservice.kugou.com", "wwwapi.kugou.com", "wwwapiretry.kugou.com", "www.kugou.com", "gateway.kugou.com", "kugouvip.kugou.com", "mcloudservice.kugou.com")
         MusicSource.NETEASE -> host == "music.163.com"
+        MusicSource.BODIAN -> false
     }
 
     fun acceptCookies(source: MusicSource, uri: URI, cookies: CookieManager, headers: Map<String, List<String>>) {
         require(uri.scheme == "https" && allowed(source, uri.host))
-        val base = when (source) { MusicSource.QQ -> "qq.com"; MusicSource.KUGOU -> "kugou.com"; MusicSource.NETEASE -> "163.com" }
+        val base = when (source) { MusicSource.QQ -> "qq.com"; MusicSource.KUGOU -> "kugou.com"; MusicSource.NETEASE -> "163.com"; MusicSource.BODIAN -> "" }
         headers.filterKeys { it.equals("Set-Cookie", true) }.values.flatten().forEach { header ->
             val parsed = try { HttpCookie.parse(header) } catch (_: IllegalArgumentException) { emptyList<HttpCookie>() }
             parsed.forEach { cookie ->
@@ -64,7 +65,7 @@ object AuthHttp {
             val referer = when (uri.host) {
                 "graph.qq.com" -> "https://graph.qq.com/"
                 "ssl.ptlogin2.qq.com" -> "https://xui.ptlogin2.qq.com/"
-                else -> when (source) { MusicSource.QQ -> "https://y.qq.com/"; MusicSource.KUGOU -> "https://www.kugou.com/"; MusicSource.NETEASE -> "https://music.163.com/" }
+                else -> when (source) { MusicSource.QQ -> "https://y.qq.com/"; MusicSource.KUGOU -> "https://www.kugou.com/"; MusicSource.NETEASE -> "https://music.163.com/"; MusicSource.BODIAN -> "https://www.kuwo.cn/" }
             }
             conn.setRequestProperty("Referer", referer)
             conn.setRequestProperty("Accept-Encoding", "identity")

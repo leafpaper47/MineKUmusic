@@ -186,7 +186,7 @@ object ServerMusic {
                     if (!accountSharing) accounts = emptyList()
                     historyAvailable = MusicProtocol.bool(body, "history", false)
                     if (!historyAvailable) resetHistory()
-                    sources = body.getAsJsonArray("sources")?.mapNotNull { item -> MusicSource.values().firstOrNull { it.key == item.asString && it != MusicSource.KUGOU } }
+                    sources = body.getAsJsonArray("sources")?.mapNotNull { item -> MusicSource.values().firstOrNull { it.key == item.asString && it != MusicSource.KUGOU && it.supportsAccount } }
                         ?.takeIf { it.isNotEmpty() } ?: listOf(MusicSource.NETEASE)
                     searchSource = sources.firstOrNull { it.key == settings.getProperty("source.$serverId", "netease") } ?: sources.first()
                     remoteConfirmation = MusicProtocol.bool(body, "requestConfirmation", false)

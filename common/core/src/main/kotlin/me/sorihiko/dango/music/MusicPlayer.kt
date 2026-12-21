@@ -556,6 +556,7 @@ object MusicPlayer {
                 takePrefetchedServerAudio(track, serverEntryId, gen)?.takeIf { it.isNotEmpty() && (track.cloud || it.size >= 10_000) }
                     ?: if (gen == generation) ServerAudioDownload.read(url.url) { gen == generation } else null
             } else kugou?.bytes ?: if (track.source == MusicSource.NETEASE) NeteaseApi.request(url.url)
+                else if (track.source == MusicSource.BODIAN) SourceHttp.bytes(url.url, BodianApi.REFERER, userAgent = BodianApi.USER_AGENT)
                 else SourceHttp.bytes(url.url, if (track.source == MusicSource.QQ) "https://y.qq.com/" else "https://m.kugou.com/")
             if (gen != generation) return
             if (bytes == null || bytes.isEmpty() || (!track.cloud && bytes.size < 10_000)) {

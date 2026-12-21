@@ -5,8 +5,10 @@ import java.net.CookieManager
 import java.nio.ByteBuffer
 import java.security.MessageDigest
 
-enum class MusicSource(val key: String, val label: String) {
-    NETEASE("netease", "NetEase"), QQ("qq", "QQ Music"), KUGOU("kugou", "Kugou");
+enum class MusicSource(val key: String, val label: String, val supportsAccount: Boolean = true) {
+    NETEASE("netease", "NetEase"), QQ("qq", "QQ Music"), KUGOU("kugou", "Kugou"),
+    /** Guest-only public catalogue: no login, cloud drive, playlists or Listen Together. */
+    BODIAN("bodian", "Bodian Music", false);
 }
 
 class SourceAccessException(message: String) : IllegalStateException(message)

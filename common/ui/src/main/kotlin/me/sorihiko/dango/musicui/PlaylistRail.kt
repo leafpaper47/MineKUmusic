@@ -151,7 +151,8 @@ internal class PlaylistRail(private val screen: MusicScreen) {
             val msg = when {
                 tab == 2 && !MusicSources.api(source).hasSavedAlbums -> I18n.text("Saved albums aren't available for this source")
                 loading -> I18n.text("Loading...")
-                !loggedIn -> I18n.text("Log in to see your playlists")
+                !loggedIn -> I18n.text(if (source.supportsAccount) "Log in to see your playlists"
+                    else if (tab == 0) "Personal playlists aren't available for this source" else "No playlists")
                 tab == 2 && Library.albumsFailed -> I18n.text("Could not read your saved albums. Please retry.")
                 key.isNotEmpty() -> I18n.text(if (tab == 2) "No albums" else "No playlists")
                 tab == 2 -> I18n.text("No saved albums")

@@ -1,0 +1,98 @@
+name: Sync upstream and build
+
+on:
+  schedule:
+    # Every six hours; GitHub may delay scheduled runs during busy periods.
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: mineku-upstream-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Merge kuxiaole/MineKUmusic into main
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      updated: ${{ steps.merge.outputs.updated }}
+    steps:
+      - name: Check out fork main with full history
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Fetch and merge upstream
+        id: merge
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -u
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/kuxiaole/MineKUmusic.git
+          if ! git fetch --no-tags upstream main; then
+            echo "::error::Could not fetch https://github.com/kuxiaole/MineKUmusic.git"
+            exit 1
+          fi
+          before=$(git rev-parse HEAD)
+          upstream_sha=$(git rev-parse upstream/main)
+          echo "Fork HEAD: $before"
+          echo "Upstream main: $upstream_sha"
+          echo "updated=false" >> "$GITHUB_OUTPUT"
+          if git merge-base --is-ancestor upstream/main HEAD; then
+            echo "Fork already contains upstream main; nothing to publish."
+            exit 0
+          fi
+
+          echo "Merging upstream main..."
+          if git merge --no-edit -m "chore: sync upstream kuxiaole/MineKUmusic" upstream/main; then
+            after=$(git rev-parse HEAD)
+            if [ "$after" != "$before" ]; then
+              git push origin HEAD:main
+              echo "updated=true" >> "$GITHUB_OUTPUT"
+              echo "Merged and pushed $after; the build job will run on this commit."
+            fi
+            exit 0
+          fi
+
+          conflicts=$(git diff --name-only --diff-filter=U | tr '\n' ' ')
+          git merge --abort || true
+          echo "::error::Upstream merge conflicted; main was left untouched. Files: $conflicts"
+          title="[upstream-sync] 上游合并冲突，需要手动处理"
+          body=$(printf '%s\n' \
+            "自动合并上游 kuxiaole/MineKUmusic 失败，已执行 \`git merge --abort\`，fork 的 main 没有被修改。" \
+            "" \
+            "- 上游提交：\`${upstream_sha}\`" \
+            "- 冲突文件：${conflicts:-见运行日志}" \
+            "- 运行记录：${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+            "" \
+            "处理方式：在本地拉取 fork 的 main 后执行 \`git merge ${upstream_sha}\`，手动解决冲突并推送。" \
+            "合并前请确认没有恢复上游独立的一起听、房间码、Firebase 房间、局域网房间页面或网络注册。" \
+            "若冲突发生在 \`UpdateChecker.kt\` 或其测试中，请保留指向 \`leafpaper47/MineKUmusic\` 的更新地址；若发生在 \`MusicSource\` 相关枚举分支中，请保留 \`BODIAN\` 分支。")
+          existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 100 \
+            --search "上游合并冲突 in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body "$body"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"
+          fi
+          exit 1
+
+  build:
+    name: Build synced fork
+    needs: sync
+    if: needs.sync.outputs.updated == 'true' || github.event_name == 'workflow_dispatch'
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: refs/heads/main
+    permissions:
+      contents: write

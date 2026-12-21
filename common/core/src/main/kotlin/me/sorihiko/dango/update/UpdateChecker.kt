@@ -29,7 +29,7 @@ object UpdateChecker {
     /** 有更新时给界面用：新版本号、适合当前游戏版本的 jar 的下载地址（找不到就是发布页） */
     class Info(val version: String, val download: String)
 
-    const val GITHUB_LATEST = "https://api.github.com/repos/kuxiaole/MineKUmusic/releases/latest"
+    const val GITHUB_LATEST = "https://api.github.com/repos/leafpaper47/MineKUmusic/releases/latest"
     private const val CACHE_MS = 12 * 60 * 60_000L
     /** 进游戏后等多久再查（客户端 tick，20 个一秒），别和启动时的加载抢网络 */
     private const val START_DELAY_TICKS = 200
@@ -219,7 +219,7 @@ object UpdateChecker {
     private fun text(o: JsonObject, key: String): String =
         o.get(key)?.takeIf { it.isJsonPrimitive }?.asString ?: ""
 
-    private fun safe(url: String) = url.startsWith("https://github.com/kuxiaole/MineKUmusic/releases/") && url.none { it.isWhitespace() }
+    private fun safe(url: String) = url.startsWith("https://github.com/leafpaper47/MineKUmusic/releases/") && url.none { it.isWhitespace() }
 
     /**
      * 比较版本号：1.6.0 > 1.6.0-beta.21 > 1.6.0-beta.3 > 1.5.0。

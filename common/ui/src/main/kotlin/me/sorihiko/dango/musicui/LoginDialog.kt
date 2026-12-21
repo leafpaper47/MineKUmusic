@@ -33,15 +33,16 @@ internal class LoginDialog(private val screen: MusicScreen) {
     }
 
     val visible: Boolean get() = showing
-    private val native: Boolean get() = provider != MusicSource.NETEASE
+    private val native: Boolean get() = provider.supportsAccount && provider != MusicSource.NETEASE
     private val state get() = if (native) NativeLogin.state else NeteaseLogin.state
     private val image get() = if (native) NativeLogin.qrImage else NeteaseLogin.qrImage
     /** 酷狗：普通版和概念版两个码并排 */
     private val dual: Boolean get() = provider == MusicSource.KUGOU
 
     fun open() {
-        showing = true
         provider = MusicSources.selected
+        if (!provider.supportsAccount) return
+        showing = true
         if (native) NativeLogin.start(provider) else NeteaseLogin.start()
     }
 
