@@ -68,22 +68,43 @@ jobs:
           git merge --abort || true
           echo "::error::Upstream merge conflicted; main was left untouched. Files: $conflicts"
           title="[upstream-sync] 上游合并冲突，需要手动处理"
+          run_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
           body=$(printf '%s\n' \
             "自动合并上游 kuxiaole/MineKUmusic 失败，已执行 \`git merge --abort\`，fork 的 main 没有被修改。" \
             "" \
             "- 上游提交：\`${upstream_sha}\`" \
             "- 冲突文件：${conflicts:-见运行日志}" \
-            "- 运行记录：${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+            "- 运行记录：${run_url}" \
             "" \
             "处理方式：在本地拉取 fork 的 main 后执行 \`git merge ${upstream_sha}\`，手动解决冲突并推送。" \
             "合并前请确认没有恢复上游独立的一起听、房间码、Firebase 房间、局域网房间页面或网络注册。" \
             "若冲突发生在 \`UpdateChecker.kt\` 或其测试中，请保留指向 \`leafpaper47/MineKUmusic\` 的更新地址；若发生在 \`MusicSource\` 相关枚举分支中，请保留 \`BODIAN\` 分支。")
+
+          # The job summary is always available, even if issue notifications are unavailable.
+          {
+            echo "## 上游合并冲突，需要手动处理"
+            echo
+            echo "- 上游提交：\`${upstream_sha}\`"
+            echo "- 冲突文件：${conflicts:-见运行日志}"
+            echo "- 运行记录：${run_url}"
+            echo "- fork 的 \`main\` 没有被修改，本次同步未构建，也没有发布。"
+            echo
+            printf '%s\n' "$body"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          notified=false
           existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 100 \
-            --search "上游合并冲突 in:title" --json number --jq '.[0].number // empty')
+            --search "上游合并冲突 in:title" --json number --jq '.[0].number // empty' || true)
           if [ -n "$existing" ]; then
-            gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body "$body"
-          else
-            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"
+            if gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body "$body"; then
+              notified=true
+            fi
+          elif gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"; then
+            notified=true
+          fi
+          if [ "$notified" != true ]; then
+            echo "::warning::自动创建或评论 Issue 失败；冲突详情已写入本次运行的 Summary，请在 Actions 页面查看。"
+            echo "自动创建或评论 Issue 失败，请根据上面的冲突文件和上游提交手动合并。" >> "$GITHUB_STEP_SUMMARY"
           fi
           exit 1
 
