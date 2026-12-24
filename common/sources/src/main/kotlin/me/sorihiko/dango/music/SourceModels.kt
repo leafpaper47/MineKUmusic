@@ -8,7 +8,11 @@ import java.security.MessageDigest
 enum class MusicSource(val key: String, val label: String, val supportsAccount: Boolean = true) {
     NETEASE("netease", "NetEase"), QQ("qq", "QQ Music"), KUGOU("kugou", "Kugou"),
     /** Guest-only public catalogue: no login, cloud drive, playlists or Listen Together. */
-    BODIAN("bodian", "Bodian Music", false);
+    BODIAN("bodian", "Bodian Music", false),
+    /** Guest-only public video catalogue: plays the AAC audio track. */
+    BILIBILI("bilibili", "Bilibili", false),
+    /** Guest previews from the public web endpoint; no login or signing companion. */
+    QISHUI("qishui", "Qishui Music", false);
 }
 
 class SourceAccessException(message: String) : IllegalStateException(message)

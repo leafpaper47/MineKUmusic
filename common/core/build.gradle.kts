@@ -4,6 +4,7 @@ dependencies {
     "api"(project(":sources"))
     "implementation"("org.jcraft:jorbis:0.0.17")     // Ogg Vorbis 解码
     "implementation"("javazoom:jlayer:1.0.1")       // MP3 解码
+    "implementation"("de.sfuhrm:jaad:0.8.7") // AAC（M4A / fMP4）解码
     "implementation"("com.google.zxing:core:3.3.3") // 登录二维码
     "testImplementation"("junit:junit:4.13.2")
     "testImplementation"("com.google.code.gson:gson:2.2.4")

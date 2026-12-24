@@ -11,8 +11,8 @@ import java.net.URLEncoder
 object SourceHttp {
     fun enc(value: String): String = URLEncoder.encode(value, "UTF-8")
 
-    fun json(url: String, referer: String): JsonObject {
-        val bytes = bytes(url, referer, 4 * 1024 * 1024) ?: throw IllegalStateException("Source request failed")
+    fun json(url: String, referer: String, userAgent: String = "Mozilla/5.0"): JsonObject {
+        val bytes = bytes(url, referer, 4 * 1024 * 1024, userAgent) ?: throw IllegalStateException("Source request failed")
         val text = String(bytes, Charsets.UTF_8).trim()
         // Some web endpoints return JSONP even when format=json was requested.
         val json = if (text.startsWith("{")) text else text.substringAfter('(', "").substringBeforeLast(')', "")

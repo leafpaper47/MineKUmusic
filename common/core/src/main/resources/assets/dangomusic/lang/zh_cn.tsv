@@ -718,3 +718,10 @@ Guest playback: only free songs are available. Paid or VIP songs need the offici
 This song is not available to guest listeners. Try another song.	这首歌不对游客开放，请换一首试试。
 Bodian Music is unavailable. Please check your connection and retry.	波点音乐暂时无法访问，请检查网络后重试。
 Personal playlists aren't available for this source	这个音源不提供个人歌单
+Bilibili	B站
+Qishui Music	汽水音乐
+Qishui guest picks	汽水音乐 · 游客精选
+Qishui guest mode plays preview clips only; full songs need the official app. Keyword search may be limited without login; enter a numeric track ID or share link, or choose a guest pick.	汽水音乐游客模式仅支持试听片段，完整歌曲请前往官方 App。未登录时关键词搜索可能受限，可输入数字歌曲 ID、分享链接，或从游客精选里选择。
+Preview only: the full song needs the official app or membership	仅试听：完整歌曲需前往官方 App 或开通会员
+Unable to download this audio. Try another song.	音频下载失败，请换一首试试
+No playable audio available. The song may be restricted, region-locked or need login.	暂无可播放的音频，可能受权限、地区限制或需要登录。

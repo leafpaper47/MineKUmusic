@@ -94,6 +94,7 @@ subprojects {
         "shade"("me.sorihiko.dango:ui:$modVersion")
         "shade"(kotlin("stdlib"))
         "shade"("javazoom:jlayer:1.0.1")
+        "shade"("de.sfuhrm:jaad:0.8.7")
         "shade"("org.jcraft:jorbis:0.0.17")
         "shade"("com.google.zxing:core:3.3.3")
         "testImplementation"("junit:junit:4.13.2")
@@ -142,8 +143,9 @@ subprojects {
         relocate("org.jetbrains.annotations", "me.sorihiko.dango.shadow.annotations.jetbrains")
         relocate("javazoom", "me.sorihiko.dango.shadow.javazoom")
         relocate("com.jcraft", "me.sorihiko.dango.shadow.jcraft")
+        relocate("net.sourceforge.jaad", "me.sorihiko.dango.shadow.jaad")
         relocate("com.google.zxing", "me.sorihiko.dango.shadow.zxing")
-        exclude("module-info.class", "META-INF/versions/**", "META-INF/*.kotlin_module")
+        exclude("module-info.class", "META-INF/versions/**", "META-INF/*.kotlin_module", "META-INF/services/javax.sound.sampled.spi.AudioFileReader", "META-INF/maven/**")
         addMultiReleaseAttribute.set(false)
     }
     tasks.named("build") { dependsOn(shadowJar) }

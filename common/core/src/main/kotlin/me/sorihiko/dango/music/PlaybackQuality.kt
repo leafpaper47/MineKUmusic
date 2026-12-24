@@ -12,7 +12,10 @@ object PlaybackQuality {
      * 接近 320 / 192 / 128 的就显示成那一档
      */
     fun describe(bytes: ByteArray, durationMs: Long): String {
-        if (Mp3Probe.kind(bytes) == "flac") return "FLAC"
+        val kind = Mp3Probe.kind(bytes)
+        if (kind == "flac") return "FLAC"
+        // AAC 已经过实际解码验证；游客试听片段时长短于歌曲，不能按整首时长估算码率。
+        if (kind == "mp4") return "AAC"
         if (durationMs <= 0) return ""
         val kbps = bytes.size * 8.0 / durationMs
         return when {

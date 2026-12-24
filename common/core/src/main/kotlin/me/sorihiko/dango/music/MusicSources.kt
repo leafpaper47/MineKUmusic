@@ -101,6 +101,8 @@ object MusicSources {
         MusicSource.QQ -> QqMusicSource
         MusicSource.KUGOU -> KugouMusicSource
         MusicSource.BODIAN -> BodianMusicSource
+        MusicSource.BILIBILI -> BilibiliMusicSource
+        MusicSource.QISHUI -> QishuiMusicSource
     }
 
     /** 专辑页的标题：歌里没带专辑名时写"未知专辑" */

@@ -7,11 +7,15 @@ object CloudDrives {
     const val QQ_ID = -163004L
     const val KUGOU_ID = -163005L
     const val BODIAN_ID = -163_007L
+    const val BILIBILI_ID = -163_008L
+    const val QISHUI_ID = -163_009L
     fun id(source: MusicSource): Long = when (source) {
         MusicSource.NETEASE -> NeteaseApi.CLOUD_ID
         MusicSource.QQ -> QQ_ID
         MusicSource.KUGOU -> KUGOU_ID
         MusicSource.BODIAN -> BODIAN_ID
+        MusicSource.BILIBILI -> BILIBILI_ID
+        MusicSource.QISHUI -> QISHUI_ID
     }
     fun entry(source: MusicSource): NeteasePlaylist? {
         val loggedIn = if (source == MusicSource.NETEASE) NeteaseApi.loggedIn else NativeAccounts.get(source) != null

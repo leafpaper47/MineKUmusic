@@ -78,7 +78,7 @@ jobs:
             "" \
             "处理方式：在本地拉取 fork 的 main 后执行 \`git merge ${upstream_sha}\`，手动解决冲突并推送。" \
             "合并前请确认没有恢复上游独立的一起听、房间码、Firebase 房间、局域网房间页面或网络注册。" \
-            "若冲突发生在 \`UpdateChecker.kt\` 或其测试中，请保留指向 \`leafpaper47/MineKUmusic\` 的更新地址；若发生在 \`MusicSource\` 相关枚举分支中，请保留 \`BODIAN\` 分支。")
+            "若冲突发生在 \`UpdateChecker.kt\` 或其测试中，请保留指向 \`leafpaper47/MineKUmusic\` 的更新地址；若发生在 \`MusicSource\` 相关枚举分支中，请保留 \`BODIAN\`、\`BILIBILI\`、\`QISHUI\` 分支及免登录判断，并同步更新检查器地址。")
 
           # The job summary is always available, even if issue notifications are unavailable.
           {

@@ -8,10 +8,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/kuxiaole/MineKUmusic/releases/latest"><strong>下载最新版</strong></a> ·
+  <a href="https://github.com/leafpaper47/MineKUmusic/releases/latest"><strong>下载最新版</strong></a> ·
   <a href="全服音乐玩家使用说明.md">玩家指南</a> ·
   <a href="SERVER-MUSIC.md">服主指南</a> ·
-  <a href="https://github.com/kuxiaole/MineKUmusic/issues">反馈问题</a>
+  <a href="https://github.com/leafpaper47/MineKUmusic/issues">反馈问题</a>
 </p>
 
 ![MineKU Music 播放器首页。顶栏可以搜索歌曲、切换音源或进入全服音乐，中间显示歌曲封面，下方是波形进度条和播放控制。](docs/screenshots/player-home.png)
@@ -28,7 +28,7 @@
 
 只维护支持全服频道的客户端。1.20.1、1.21.1、1.21.10、1.21.11 仅支持个人音乐，已停止更新，仍可从 [v1.9.2](https://github.com/kuxiaole/MineKUmusic/releases/tag/v1.9.2) 下载。
 
-1. 从 [Releases](https://github.com/kuxiaole/MineKUmusic/releases/latest) 选择与游戏版本和加载器匹配的 **一个** 客户端 JAR。例如，26.3 Fabric 对应 `MineKUmusic-1.9.4+26.3-fabric.jar`。
+1. 从 [Releases](https://github.com/leafpaper47/MineKUmusic/releases/latest) 选择与游戏版本和加载器匹配的 **一个** 客户端 JAR。例如，26.3 Fabric 对应 `MineKUmusic-1.10.0+26.3-fabric.jar`。
 2. 关闭游戏，将 JAR 放进当前游戏实例的 `mods` 目录。Fabric 还需安装对应版本的 Fabric API。移除旧版 MineKUmusic 或 DangoMusic，避免重复加载。
 3. 启动游戏，按 <kbd>M</kbd> 打开播放器。26.x 客户端使用 Java 25。若按键冲突，可在游戏按键设置中改键。
 
@@ -36,9 +36,13 @@
 
 ## 个人音乐
 
-在顶栏选择 **网易云音乐、QQ 音乐、酷狗音乐或波点音乐**，输入歌名或歌手，按回车搜索。点击歌曲即可播放，右键可以安排下一首。登录对应平台后，还可以浏览自己的歌单、每日推荐和云盘。可播放的曲目与音质取决于平台和账号权限。
+在顶栏选择音源，输入歌名或歌手，按回车搜索。网易云音乐、QQ 音乐和酷狗音乐登录对应平台后，还可以浏览自己的歌单、每日推荐和云盘；波点音乐、B站和汽水音乐为免登录游客模式。点击歌曲即可播放，右键可以安排下一首。可播放的曲目与音质取决于平台和账号权限。
 
 **波点音乐**免登录即可搜索、播放免费 MP3 歌曲、查看歌词和推荐歌单；付费或会员歌曲需要前往官方 App。波点音乐仅用于个人音乐，不支持账号功能、全服音乐和一起听。
+
+**B站**免登录搜索视频并播放其中的 AAC 音轨，多P视频会分别列出。搜索返回的是视频，可能包含非音乐内容；受版权、地区限制或没有普通 AAC 音轨的视频无法播放。
+
+**汽水音乐**目前是免登录游客模式：可直接输入歌曲数字 ID 或汽水分享链接，也可以从游客精选里选择歌曲。试听接口只提供预览片段，完整歌曲需前往官方 App；未登录时关键词搜索可能只返回游客精选中的匹配歌曲。
 
 | 想做什么 | 在哪里操作 |
 | --- | --- |
@@ -99,8 +103,8 @@
 
 | 部署方式 | 安装文件 | 频道由谁管理 |
 | --- | --- | --- |
-| 独立 Paper 或 Folia | `MineKUmusic-server-1.9.4.jar` | 当前服务器 |
-| Velocity 群组服 | `MineKUmusic-server-1.9.4-velocity.jar` | 代理统一管理队列和播放进度 |
+| 独立 Paper 或 Folia | `MineKUmusic-server-1.10.0.jar` | 当前服务器 |
+| Velocity 群组服 | `MineKUmusic-server-1.10.0-velocity.jar` | 代理统一管理队列和播放进度 |
 
 独立服支持 Paper 26.1.2、26.2、26.3、26.4 和 Folia 26.1.2、26.2、26.3。Velocity 免费模式只需安装代理插件。开启收费时，每个后端还需安装服务端 JAR 并启用经济桥接，详见 [点歌收费与交易恢复](SERVER-MUSIC.md#点歌收费)。
 

@@ -551,18 +551,23 @@ object MusicPlayer {
             if (gen != generation) return
             if (url == null) return fail(gen, if (track.source == MusicSource.NETEASE) "拿不到播放地址"
                 else if (NativeAccounts.get(track.source) != null) "No playable MP3. Your login may have expired, or this song is restricted by membership or region."
-                else "No guest MP3 available. Login, payment or regional restrictions may apply.")
+                else "No playable audio available. The song may be restricted, region-locked or need login.")
             val bytes = if (directUrl != null) {
                 takePrefetchedServerAudio(track, serverEntryId, gen)?.takeIf { it.isNotEmpty() && (track.cloud || it.size >= 10_000) }
                     ?: if (gen == generation) ServerAudioDownload.read(url.url) { gen == generation } else null
-            } else kugou?.bytes ?: if (track.source == MusicSource.NETEASE) NeteaseApi.request(url.url)
-                else if (track.source == MusicSource.BODIAN) SourceHttp.bytes(url.url, BodianApi.REFERER, userAgent = BodianApi.USER_AGENT)
-                else SourceHttp.bytes(url.url, if (track.source == MusicSource.QQ) "https://y.qq.com/" else "https://m.kugou.com/")
+            } else kugou?.bytes ?: when (track.source) {
+                MusicSource.NETEASE -> NeteaseApi.request(url.url)
+                MusicSource.BODIAN -> SourceHttp.bytes(url.url, BodianApi.REFERER, userAgent = BodianApi.USER_AGENT)
+                MusicSource.BILIBILI -> SourceHttp.bytes(url.url, BilibiliApi.REFERER, userAgent = BilibiliApi.USER_AGENT)
+                MusicSource.QISHUI -> SourceHttp.bytes(url.url, QishuiApi.REFERER, userAgent = QishuiApi.USER_AGENT)
+                MusicSource.QQ -> SourceHttp.bytes(url.url, "https://y.qq.com/")
+                MusicSource.KUGOU -> SourceHttp.bytes(url.url, "https://m.kugou.com/")
+            }
             if (gen != generation) return
             if (bytes == null || bytes.isEmpty() || (!track.cloud && bytes.size < 10_000)) {
                 if (directUrl != null && bytes != null)
                     DangoLogger.warn("Server audio download failed: source={} response too short ({} bytes)", track.source.key, bytes.size)
-                return fail(gen, if (directUrl != null) "Server audio could not be loaded" else if (track.source != MusicSource.NETEASE) "Unable to download this guest MP3. Try another song."
+                return fail(gen, if (directUrl != null) "Server audio could not be loaded" else if (track.source != MusicSource.NETEASE) "Unable to download this audio. Try another song."
                     else if (NeteaseApi.loggedIn) "这首歌没有播放权限" else "需要登录才能播放（VIP 歌曲）")
             }
             // Cloud list duration units are not reliable. Use compressed audio timing before enabling seeking.
@@ -573,7 +578,7 @@ object MusicPlayer {
             audio = bytes
             playingQuality = PlaybackQuality.describe(bytes, track.durationMs)
             message = when {
-                url.trialOnly -> "Preview only: membership is needed for the full song"
+                url.trialOnly -> "Preview only: the full song needs the official app or membership"
                 url.replaced -> "The original was unavailable, playing another version"
                 else -> ""
             }
